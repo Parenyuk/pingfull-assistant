@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pingfull": {
+      "type": "http",
+      "url": "https://pingfull.com/mcp"
+    }
+  }
+}

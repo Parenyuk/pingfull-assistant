@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Pingfull Assistant</title>
+<style>
+:root {
+  --font-sans: Onest, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --background: oklch(0.985 0.004 170);
+  --foreground: oklch(0.23 0.018 190);
+  --card: oklch(1 0 0);
+  --primary: oklch(0.47 0.085 172);
+  --primary-foreground: oklch(0.99 0.004 170);
+  --secondary: oklch(0.952 0.008 170);
+  --secondary-foreground: oklch(0.28 0.025 185);
+  --muted: oklch(0.958 0.006 170);
+  --muted-foreground: oklch(0.5 0.018 190);
+  --accent: oklch(0.94 0.022 172);
+  --accent-foreground: oklch(0.32 0.055 175);
+  --border: oklch(0.905 0.008 175);
+  --input: oklch(0.64 0.014 185);
+  --ring: oklch(0.55 0.17 255);
+  --shadow-xs: 0 1px 2px 0 #13201f0f;
+  --shadow-lg: 0 12px 32px -8px #13201f29;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --container: 1200px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --background: oklch(0.17 0.01 190);
+  --foreground: oklch(0.95 0.007 170);
+  --card: oklch(0.205 0.012 190);
+  --primary: oklch(0.8 0.115 170);
+  --primary-foreground: oklch(0.2 0.03 180);
+  --secondary: oklch(0.27 0.014 190);
+  --secondary-foreground: oklch(0.93 0.008 170);
+  --muted: oklch(0.255 0.012 190);
+  --muted-foreground: oklch(0.72 0.018 180);
+  --accent: oklch(0.29 0.03 175);
+  --accent-foreground: oklch(0.93 0.03 170);
+  --border: oklch(0.3 0.012 190);
+  --input: oklch(0.53 0.014 185);
+  --ring: oklch(0.72 0.13 250);
+  --shadow-xs: 0 1px 2px 0 #00000059;
+  --shadow-lg: 0 12px 32px -8px #000000a6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: 400 16px/24px var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.page { max-width: var(--container); margin-inline: auto; padding-inline: var(--space-4); }
+@media (min-width: 640px) { .page { padding-inline: var(--space-6); } }
+@media (min-width: 1024px) { .page { padding-inline: 48px; } }
+.header { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; padding-block: var(--space-6) var(--space-4); }
+h1 { margin: 0; font: 600 24px/30px var(--font-sans); letter-spacing: -0.01em; text-wrap: balance; min-width: 0; overflow-wrap: anywhere; }
+.hint { margin: 0 0 var(--space-4); color: var(--muted-foreground); font: 400 14px/20px var(--font-sans); }
+.meta { font: 450 13px/18px var(--font-mono); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 40px; padding: 8px 14px; border-radius: var(--radius-md);
+  border: 1px solid transparent; font: 500 14px/20px var(--font-sans);
+  cursor: pointer; text-align: center; transition: background-color .15s, border-color .15s;
+}
+.btn--outline { background: var(--card); color: var(--foreground); border-color: var(--input); box-shadow: var(--shadow-xs); }
+.btn--outline:hover { background: var(--accent); color: var(--accent-foreground); }
+.btn--secondary { background: var(--secondary); color: var(--secondary-foreground); border-color: var(--border); }
+.btn--secondary:hover { background: var(--accent); color: var(--accent-foreground); }
+.btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-foreground); border-color: var(--primary); }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); border-bottom: 1px solid var(--border); margin-bottom: var(--space-6); }
+.tab {
+  min-height: 44px; padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  background: transparent; color: var(--muted-foreground); font: 500 15px/22px var(--font-sans); cursor: pointer;
+}
+.tab:hover { color: var(--foreground); }
+.tab[aria-selected="true"] { color: var(--foreground); border-bottom-color: var(--primary); font-weight: 600; }
+.count { margin-inline-start: 6px; padding: 0 6px; border-radius: var(--radius-sm); background: var(--muted); color: var(--muted-foreground); font: 500 12px/18px var(--font-mono); }
+.grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); padding: 0; margin: 0; list-style: none; }
+.card { display: grid; gap: var(--space-3); align-content: start; min-width: 0; padding: var(--space-4); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.card h2 { margin: 0; font: 600 18px/26px var(--font-sans); text-wrap: balance; overflow-wrap: anywhere; }
+.company { margin: 2px 0 0; font: 500 14px/20px var(--font-sans); overflow-wrap: anywhere; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; color: var(--muted-foreground); font: 400 14px/20px var(--font-sans); }
+.badge { justify-self: start; padding: 2px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--accent); color: var(--accent-foreground); font: 500 12px/16px var(--font-mono); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px dashed var(--border); }
+.link { color: var(--primary); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; border-radius: 2px; justify-self: start; }
+.link:hover { text-decoration-thickness: 2px; }
+.empty { padding: var(--space-8) var(--space-4); border: 1px dashed var(--input); border-radius: var(--radius-lg); color: var(--muted-foreground); text-align: center; }
+.status { justify-self: start; font: 500 13px/18px var(--font-sans); padding: 2px 8px; border: 1px solid var(--primary); border-radius: var(--radius-sm); color: var(--accent-foreground); background: var(--accent); }
+.toast {
+  position: fixed; inset-inline: var(--space-4); bottom: var(--space-4); margin-inline: auto; max-width: 480px;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--border);
+  background: var(--card); color: var(--foreground); box-shadow: var(--shadow-lg); font: 450 13px/18px var(--font-mono);
+  overflow-wrap: anywhere; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .15s, transform .15s;
+}
+.toast[data-visible="true"] { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .btn, .toast { transition: none; } }
+</style>
+</head>
+<body>
+<header class="page header">
+  <h1>Pingfull Assistant</h1>
+  <button id="theme-toggle" class="btn btn--outline" type="button" aria-pressed="false">Dark theme</button>
+</header>
+<main class="page">
+  <p class="hint" id="hint"></p>
+  <div class="tabs" role="tablist" aria-label="Pingfull Assistant">
+    <button class="tab" role="tab" id="tab-new" aria-controls="panel-new" aria-selected="true"></button>
+    <button class="tab" role="tab" id="tab-applied" aria-controls="panel-applied" aria-selected="false" tabindex="-1"></button>
+  </div>
+  <section id="panel-new" role="tabpanel" aria-labelledby="tab-new" tabindex="0"></section>
+  <section id="panel-applied" role="tabpanel" aria-labelledby="tab-applied" tabindex="0" hidden></section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="data/data.js"></script>
+<script>
+const T = {
+  "lang": "en",
+  "heading": "Pingfull Assistant",
+  "theme": "Dark theme",
+  "hint": "Press a button to copy a command, then paste it into Claude Code.",
+  "prompt": "/pingfull-en:{name} {id}",
+  "updated": "Updated",
+  "tabNew": "New vacancies",
+  "tabApplied": "My applications",
+  "emptyNew": "No vacancies yet. Run /pingfull-en:whats-new in Claude Code and reload the page.",
+  "emptyApplied": "No applications yet. After you apply, press \"Applied\" on the card and paste the command into Claude Code.",
+  "already": "already applied",
+  "open": "Open vacancy",
+  "found": "Found",
+  "appliedOn": "Applied",
+  "actions": "Vacancy actions",
+  "copied": "Copied. Paste it into Claude Code: {cmd}",
+  "copyFail": "Could not copy. Copy it by hand: {cmd}",
+  "buttons": {
+    "cv": "CV",
+    "letter": "Letter",
+    "analysis": "Analysis",
+    "interview": "Interview",
+    "applied": "Applied"
+  },
+  "statuses": {
+    "applied": "Applied",
+    "interview": "Interview",
+    "offer": "Offer",
+    "rejected": "Rejected"
+  }
+};
+const COMMANDS = {
+  cv: "tailor-cv",
+  letter: "cover-letter",
+  analysis: "fit-analysis",
+  interview: "interview-prep",
+  applied: "mark-applied",
+};
+const data = window.PINGFULL_DATA ?? {};
+const vacancies = Array.isArray(data.vacancies) ? data.vacancies : [];
+const applications = Array.isArray(data.applications) ? data.applications : [];
+const appliedIds = new Set(applications.map((item) => String(item.id)));
+
+const el = (tag, props = {}, ...children) => {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value);
+  }
+  node.append(...children);
+  return node;
+};
+
+const safeUrl = (value) => {
+  try {
+    const url = new URL(String(value));
+    return ["http:", "https:"].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+};
+
+const dateFormat = new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: "medium" });
+const formatDate = (value) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : dateFormat.format(date);
+};
+
+const toast = document.getElementById("toast");
+let toastTimer;
+const announce = (text) => {
+  toast.textContent = text;
+  toast.dataset.visible = "true";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.dataset.visible = "false";
+  }, 4000);
+};
+
+const copyText = async (text) => {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {}
+  const area = el("textarea", { readonly: "", style: "position:fixed;opacity:0" }, text);
+  document.body.append(area);
+  area.select();
+  const ok = document.execCommand("copy");
+  area.remove();
+  return ok;
+};
+
+const commandButton = (kind, id, variant) => {
+  const command = T.prompt.replace("{name}", COMMANDS[kind]).replace("{id}", id);
+  const onclick = async () => {
+    const ok = await copyText(command);
+    announce((ok ? T.copied : T.copyFail).replace("{cmd}", command));
+  };
+  return el("button", { type: "button", class: `btn btn--${variant}`, "aria-label": `${T.buttons[kind]}: ${command}`, onclick }, T.buttons[kind]);
+};
+
+const openLink = (url) => {
+  const href = safeUrl(url);
+  return href ? el("a", { class: "link", href, target: "_blank", rel: "noopener noreferrer" }, `${T.open} ↗`) : null;
+};
+
+const facts = (...values) => el("ul", { class: "facts" }, ...values.filter(Boolean).map((value) => el("li", {}, value)));
+
+const heading = (title, company) =>
+  el("div", {}, el("h2", {}, title ?? ""), el("p", { class: "company" }, company ?? ""));
+
+const vacancyCard = (vacancy) => {
+  const applied = vacancy.alreadyApplied === true || appliedIds.has(String(vacancy.id));
+  const found = formatDate(vacancy.foundAt);
+  return el(
+    "li",
+    {},
+    el(
+      "article",
+      { class: "card" },
+      heading(vacancy.title, vacancy.company),
+      facts(vacancy.country, found && `${T.found} ${found}`),
+      applied ? el("span", { class: "badge" }, `✓ ${T.already}`) : "",
+      openLink(vacancy.url) ?? "",
+      el(
+        "div",
+        { class: "actions", role: "group", "aria-label": T.actions },
+        commandButton("cv", vacancy.id, "outline"),
+        commandButton("letter", vacancy.id, "outline"),
+        commandButton("analysis", vacancy.id, "outline"),
+        commandButton("interview", vacancy.id, "outline"),
+        commandButton("applied", vacancy.id, "secondary"),
+      ),
+    ),
+  );
+};
+
+const applicationCard = (item) => {
+  const date = formatDate(item.appliedAt);
+  return el(
+    "li",
+    {},
+    el(
+      "article",
+      { class: "card" },
+      heading(item.title, item.company),
+      el("span", { class: "status" }, T.statuses[item.status] ?? item.status ?? ""),
+      facts(date && `${T.appliedOn} ${date}`),
+      openLink(item.url) ?? "",
+      el("div", { class: "actions" }, commandButton("interview", item.id, "outline")),
+    ),
+  );
+};
+
+const renderPanel = (panel, items, build, emptyText) => {
+  panel.replaceChildren(
+    items.length
+      ? el("ul", { class: "grid" }, ...items.map(build))
+      : el("p", { class: "empty" }, emptyText),
+  );
+};
+
+const setTabLabel = (id, label, count) =>
+  document.getElementById(id).replaceChildren(label, el("span", { class: "count" }, String(count)));
+
+const updated = formatDate(data.updatedAt);
+document.getElementById("hint").textContent = updated ? `${T.hint} ${T.updated}: ${updated}` : T.hint;
+setTabLabel("tab-new", T.tabNew, vacancies.length);
+setTabLabel("tab-applied", T.tabApplied, applications.length);
+renderPanel(document.getElementById("panel-new"), vacancies, vacancyCard, T.emptyNew);
+renderPanel(document.getElementById("panel-applied"), applications, applicationCard, T.emptyApplied);
+
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+const selectTab = (tab, focus) => {
+  for (const item of tabs) {
+    const active = item === tab;
+    item.setAttribute("aria-selected", String(active));
+    item.tabIndex = active ? 0 : -1;
+    document.getElementById(item.getAttribute("aria-controls")).hidden = !active;
+  }
+  if (focus) tab.focus();
+};
+tabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => selectTab(tab, false));
+  tab.addEventListener("keydown", (event) => {
+    const targets = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 };
+    if (!(event.key in targets)) return;
+    event.preventDefault();
+    selectTab(tabs[(targets[event.key] + tabs.length) % tabs.length], true);
+  });
+});
+
+const root = document.documentElement;
+const themeToggle = document.getElementById("theme-toggle");
+const applyTheme = (theme) => {
+  root.dataset.theme = theme;
+  themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+};
+const readStoredTheme = () => {
+  try {
+    return localStorage.getItem("theme");
+  } catch {
+    return null;
+  }
+};
+applyTheme(readStoredTheme() ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+themeToggle.addEventListener("click", () => {
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try {
+    localStorage.setItem("theme", next);
+  } catch {}
+});
+</script>
+</body>
+</html>

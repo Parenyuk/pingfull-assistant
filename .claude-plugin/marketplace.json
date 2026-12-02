@@ -1,0 +1,21 @@
+{
+  "name": "pingfull",
+  "owner": {
+    "name": "Pingfull"
+  },
+  "metadata": {
+    "description": "Pingfull plugins for Claude Code: job search assistant in Ukrainian and English."
+  },
+  "plugins": [
+    {
+      "name": "pingfull-uk",
+      "source": "./plugins/pingfull-uk",
+      "description": "Помічник Pingfull для пошуку роботи: нові вакансії, CV, лист, аналіз, підготовка до співбесіди, трекер відгуків."
+    },
+    {
+      "name": "pingfull-en",
+      "source": "./plugins/pingfull-en",
+      "description": "Pingfull job search assistant: new vacancies, CV, cover letter, fit analysis, interview prep, application tracker."
+    }
+  ]
+}
