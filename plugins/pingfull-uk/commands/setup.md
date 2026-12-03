@@ -1,12 +1,13 @@
 ---
-description: Підготувати поточну папку: сторінка, теки cv/ і letters/, файли data/
+description: Підготувати поточну папку й почати урок налаштування в чаті
 ---
 
-Застосуй skill `pingfull-rules`.
+Застосуй навичку `pingfull-rules`.
 
-1. Переконайся, що поточна папка — робоча папка користувача, а не домашня чи системна. Сумніваєшся: спитай.
-2. Покажи, що створиш, і дочекайся підтвердження: `cv/`, `letters/`, `data/vacancies.json`, `data/tracker.json`, `data/data.js`, `index.html`, записи в `.gitignore`. Наявні файли не перезаписуй.
-3. Початковий вміст: `data/vacancies.json` — `{"updatedAt": null, "vacancies": []}`; `data/tracker.json` — `{"applications": []}`; `data/data.js` — `window.PINGFULL_DATA = {"updatedAt":null,"vacancies":[],"applications":[]};`.
-4. `index.html` скопіюй із файлу `assets/index.html` цього плагіна (`${CLAUDE_PLUGIN_ROOT}/assets/index.html`; якщо змінної немає, знайди файл у `~/.claude/plugins`, у теці плагіна `pingfull-uk`).
-5. Додай у `.gitignore` рядки `cv/`, `letters/`, `data/` без дублів.
-6. Скажи, що далі: покласти CV в `cv/` і виконати `/pingfull-uk:whats-new`.
+1. Спершу запропонуй урок налаштування: виклич інструмент `show_onboarding` (Pingfull MCP). Якщо чат показує екран, скажи користувачу йти за кроками на ньому. Якщо екрана немає, проведи користувача по кроках із відповіді інструмента по черзі, по одному: поясни, запитай, перевір через `get_onboarding`, потім `finish_onboarding_step`. Якщо інструмент каже, що бракує дозволу читати профілі пошуку, відправ користувача на сторінку асистента Pingfull, щоб дозволити. Ніколи не створюй і не змінюй профіль пошуку, не показавши зміну й не отримавши «так».
+2. Переконайся, що поточна папка є робочою папкою користувача, а не домашньою чи системною. Якщо не впевнений, запитай.
+3. Покажи, що створиш, і дочекайся підтвердження: `cv/`, `letters/`, `data/vacancies.json`, `data/tracker.json`, `data/data.js`, `index.html`, записи в `.gitignore`. Ніколи не перезаписуй наявні файли.
+4. Початковий вміст: `data/vacancies.json` це `{"updatedAt": null, "vacancies": []}`; `data/tracker.json` це `{"applications": []}`; `data/data.js` це `window.PINGFULL_DATA = {"updatedAt":null,"vacancies":[],"applications":[]};`.
+5. Скопіюй `index.html` з `assets/index.html` цього плагіна (`${CLAUDE_PLUGIN_ROOT}/assets/index.html`; якщо змінної немає, знайди файл у `~/.claude/plugins`, у теці плагіна `pingfull-uk`).
+6. Додай рядки `cv/`, `letters/`, `data/` до `.gitignore` без дублів.
+7. Скажи, що далі: поклади CV в `cv/` і виконай `/pingfull-uk:whats-new`. Щоб побачити нові вакансії на екрані, скажи: «Відкрий мою стрічку вакансій».

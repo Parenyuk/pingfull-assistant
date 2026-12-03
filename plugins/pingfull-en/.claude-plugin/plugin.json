@@ -1,7 +1,7 @@
 {
   "name": "pingfull-en",
   "description": "Pingfull job search assistant: new vacancies, CV, cover letter, fit analysis, interview prep, application tracker.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Pingfull"
   },

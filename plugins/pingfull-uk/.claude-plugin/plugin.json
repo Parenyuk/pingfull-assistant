@@ -1,7 +1,7 @@
 {
   "name": "pingfull-uk",
   "description": "Помічник Pingfull для пошуку роботи: нові вакансії, CV, лист, аналіз, підготовка до співбесіди, трекер відгуків.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Pingfull"
   },
